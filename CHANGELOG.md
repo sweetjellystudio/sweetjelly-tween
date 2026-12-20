@@ -4,6 +4,7 @@
 
 * [Added] Absolute-time scalar sampling and stateless sine signals in Domain.
 * [Added] Preview an easing preset and copy it into an editable UITK curve with Undo.
+* [Fixed] Use Unity 6.3 entity IDs when opening UITK tween assets and remove an empty folder's stale metadata.
 
 ## 2.3.2
 

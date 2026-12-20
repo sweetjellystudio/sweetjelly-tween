@@ -41,7 +41,7 @@ namespace SWeetJelly.Tween.Editor
         }
         [OnOpenAsset] private static bool OnOpenAsset(int id, int line)
         {
-            if (EditorUtility.InstanceIDToObject(id) is not UITKTweenAsset tween) return false;
+            if (EditorUtility.EntityIdToObject(id) is not UITKTweenAsset tween) return false;
             Open(tween); return true;
         }
 

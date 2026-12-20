@@ -141,6 +141,15 @@ namespace SWeetJelly.Tween.Tests.Authoring
             Assert.That(asset.Root.Children[0].Duration, Is.EqualTo(.7f).Within(.00001));
         }
 
+        [UnityTest] public IEnumerator OpeningAssetThroughUnitySelectsItInTheTweenEditor()
+        {
+            var field = window.rootVisualElement.Q<ObjectField>("tween-asset");
+            field.value = null;
+            Assert.That(AssetDatabase.OpenAsset(asset), Is.True);
+            yield return null;
+            Assert.That(field.value, Is.SameAs(asset));
+        }
+
         [UnityTest] public IEnumerator CopyPresetKeepsOvershootAndCanBeUndone()
         {
             SelectTitle();
