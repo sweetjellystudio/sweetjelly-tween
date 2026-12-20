@@ -6,6 +6,12 @@ Tween provides reusable interpolation, scheduling, execution control and Unity-f
 
 Contract owns playable, service, handle, completion and easing ports plus update/easing values. Domain owns pure easing and TweenTiming calculations: finite input validation, minimum duration/delay, nonnegative delta and normalized progress/delay advancement. App owns lane scheduling, handle/group orchestration and Task adaptation. Their asmdefs have noEngineReferences=true; Domain references Contract and App references Domain/Contract.
 
+TweenTiming.Sample maps an absolute time interval to a scalar range, including
+instant cuts. TweenSignal.Sine returns a periodic offset multiplier with no
+mutable state. Neither operation advances a handle or invokes playback events.
+The Editor references Domain to sample built-in easing into independent Unity
+curves. Existing custom curve capture and runtime playback remain unchanged.
+
 Framework.Unity references App/Domain/Contract and Unity.TextMeshPro. It owns target validation/value application, Update/FixedUpdate/LateUpdate delivery, concrete cases/extensions, curve configuration and designer-facing property/Group/Sequence/Animator players. Framework.Bootstrapper composes the concrete service and Unity driver through the supported Bootstrapper contracts. Samples own their demonstration UI and injection, not the reusable player implementations.
 
 TweenCase keeps its existing type, assembly, fluent returns and protected state fields as a compatibility boundary for derived cases. Pure timing calculations are delegated to Domain without keeping a second mutable copy of playback state. Target invocation, public completion hooks and legacy state fields stay with this bridge. This is a deliberate boundary, not a claim that every state transition is already a standalone Domain model. See the [accepted decision][adr].

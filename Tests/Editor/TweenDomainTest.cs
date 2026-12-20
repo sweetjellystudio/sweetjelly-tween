@@ -8,6 +8,31 @@ namespace SWeetJelly.Tween.Tests.EditMode
     public sealed class TweenDomainTest
     {
         [Test]
+        public void AbsoluteSamplePreservesCutsEndpointsAndOvershoot()
+        {
+            var easing = EasingFunctions.QuadIn;
+            float At(float t) => TweenTiming.Sample(t, 2, 4, 10, 2, easing);
+            Assert.That(At(1), Is.EqualTo(10));
+            Assert.That(At(3), Is.EqualTo(8));
+            Assert.That(At(4), Is.EqualTo(2));
+            Assert.That(TweenTiming.Sample(2, 2, 2, 10, 2, easing), Is.EqualTo(2));
+            Assert.That(TweenTiming.Sample(.5f, 0, 1, 0, 1, EasingFunctions.Get(EaseType.BackOut)), Is.GreaterThan(1));
+            Assert.Throws<ArgumentOutOfRangeException>(() => At(float.NaN));
+            Assert.Throws<ArgumentOutOfRangeException>(() => TweenTiming.Sample(2, 4, 2, 0, 1, easing));
+            Assert.Throws<ArgumentNullException>(() => TweenTiming.Sample(2, 0, 2, 0, 1, null));
+        }
+
+        [Test]
+        public void SignalUsesSecondsAndCyclePhaseWithoutHistory()
+        {
+            Assert.That(TweenSignal.Sine(1, 4), Is.EqualTo(1).Within(.00001));
+            Assert.That(TweenSignal.Sine(-1, 4), Is.EqualTo(-1).Within(.00001));
+            Assert.That(TweenSignal.Sine(4000, 4, .25f), Is.EqualTo(TweenSignal.Sine(1, 4)));
+            Assert.Throws<ArgumentOutOfRangeException>(() => TweenSignal.Sine(1, 0));
+            Assert.Throws<ArgumentOutOfRangeException>(() => TweenSignal.Sine(1, 1, float.NaN));
+        }
+
+        [Test]
         public void EasingMath_Clamp01_ClampsOutsideRange()
         {
             Assert.That(EasingMath.Clamp01(-1f), Is.EqualTo(0f));

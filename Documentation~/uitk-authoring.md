@@ -1,6 +1,6 @@
 #   Saved UI Toolkit Tween authoring
 
-Version 2.3.2 requires Unity 6.3 LTS. Saved authoring was introduced in 2.3.0; preview canvas/view controls require 2.3.1. Git publication and game migration are separate. Existing Component Players, custom subclasses, serialized fields/GUIDs and Snap events keep their existing contracts.
+Version 2.4.0 requires Unity 6.3 LTS. Saved authoring was introduced in 2.3.0; preview canvas/view controls require 2.3.1. Git publication and game migration are separate. Existing Component Players, custom subclasses, serialized fields/GUIDs and Snap events keep their existing contracts.
 
 ##  Designer workflow
 
@@ -11,6 +11,12 @@ The 2.3.2 Editor layout names four panels: **UXML Elements** selects property ta
 Drag the vertical panel boundaries to resize UXML Elements/Tween Inspector, or the horizontal boundary above Tween Hierarchy to change its height. Readable minimum sizes constrain dragging. Panel sizes are remembered in user-local Editor preferences across assets and window reopening. **Reset Layout** restores panel sizes while retaining canvas/view settings and Tween data. Panel/window resizing keeps the preview clone, logical canvas and current playback/sample state; Fit recalculates only the display scale.
 
 Select/add a property node and pick its target in the element tree or preview. An empty target selects the supplied root. Descendants need names unique inside that root. Repeated roots may use identical internal names. Missing, renamed or duplicate names fail validation; the package never searches the whole UIDocument for the first matching element or silently rewrites production UXML names.
+
+For a property, **Preset** previews its built-in easing. **Replace curve from
+preset** overwrites the custom curve and enables it. This is an editable
+piecewise linear approximation sampled at 65 points, including overshoot.
+Undo restores the previous data. Changing the preset leaves your edited curve
+intact. Disable **Use custom curve** for the exact built-in function.
 
 Property controls provide opacity, XY translate in local UI pixels, and XY scale factors. Scale/translate retain Z; transform-origin stays in UXML/USS. Parents own layout while internal presentation elements own their tween transform. Percentage translate capture is unsupported, including percentage starting styles; use a pixel-valued inner presentation element. Values must be finite. Opacity output clamps to 0–1; scale factors may be zero or negative. Avoid external writers and USS transitions on the same animated property.
 
