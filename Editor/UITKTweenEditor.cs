@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using SWeetJelly.Tween.App;
 using SWeetJelly.Tween.Contract;
+using SWeetJelly.Tween.Domain;
 using SWeetJelly.Tween.Framework.Unity;
 using UnityEditor;
 using UnityEditor.Callbacks;
@@ -318,11 +319,53 @@ namespace SWeetJelly.Tween.Editor
             var loop = new EnumField("Loop", node.Loop) { name = "loop", value = node.Loop };
             loop.RegisterValueChangedCallback(evt => { BeginEdit(); node.Loop = (UITKTweenLoop)evt.newValue; Changed(); }); inspector.Add(loop);
             var easing = new EnumField("Easing", node.Easing) { name = "easing" };
-            easing.RegisterValueChangedCallback(evt => { BeginEdit(); node.Easing = (EaseType)evt.newValue; Changed(); }); inspector.Add(easing);
+            var preset = new CurveField("Preset") { name = "preset-graph", value = PresetCurve(node.Easing) };
+            preset.SetEnabled(false);
+            easing.RegisterValueChangedCallback(evt =>
+            {
+                BeginEdit();
+                node.Easing = (EaseType)evt.newValue;
+                preset.SetValueWithoutNotify(PresetCurve(node.Easing));
+                Changed();
+            });
+            inspector.Add(easing);
+            inspector.Add(preset);
             var useCurve = new Toggle("Use custom curve") { name = "use-curve", value = node.UseCurve };
-            useCurve.RegisterValueChangedCallback(evt => { BeginEdit(); node.UseCurve = evt.newValue; Changed(); }); inspector.Add(useCurve);
+            useCurve.RegisterValueChangedCallback(evt => { BeginEdit(); node.UseCurve = evt.newValue; Changed(); });
             var curve = new CurveField("Curve") { name = "curve", value = node.Curve };
-            curve.RegisterValueChangedCallback(evt => { BeginEdit(); node.Curve = evt.newValue; Changed(); }); inspector.Add(curve);
+            curve.RegisterValueChangedCallback(evt => { BeginEdit(); node.Curve = evt.newValue; Changed(); });
+            inspector.Add(new Button(() =>
+            {
+                BeginEdit();
+                node.Curve = PresetCurve(node.Easing);
+                node.UseCurve = true;
+                curve.SetValueWithoutNotify(node.Curve);
+                useCurve.SetValueWithoutNotify(true);
+                Changed();
+            }) {
+                name = "copy-preset", text = "Replace curve from preset",
+                tooltip = "Replace the custom curve with an editable approximation. Undo restores the previous curve."
+            });
+            inspector.Add(useCurve);
+            inspector.Add(curve);
+        }
+
+        private static AnimationCurve PresetCurve(EaseType type)
+        {
+            var easing = EasingFunctions.Get(type);
+            // Piecewise linear tangents preserve overshoot without adding new extrema.
+            const int steps = 64;
+            var keys = new Keyframe[steps + 1];
+            for (int i = 0; i <= steps; i++)
+            {
+                float t = (float)i / steps;
+                keys[i] = new Keyframe(t, easing.Evaluate(t));
+                if (i == 0) continue;
+                float slope = (keys[i].value - keys[i - 1].value) * steps;
+                keys[i - 1].outTangent = slope;
+                keys[i].inTangent = slope;
+            }
+            return new AnimationCurve(keys);
         }
 
         private void BuildMoveTo(UITKTweenNode node)

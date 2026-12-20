@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2.4.0
+
+* [Added] Absolute-time scalar sampling and stateless sine signals in Domain.
+* [Added] Preview an easing preset and copy it into an editable UITK curve with Undo.
+
 ## 2.3.2
 
 * [Added] Named Editor panels, user-local resizable layout with Reset Layout, wrapped Inspector guidance and horizontal scrolling for long element/tween names.

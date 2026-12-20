@@ -8,14 +8,32 @@ Version 2.3.1 adds editor-only fixed preview canvas dimensions, Fit/Zoom and poi
 
 Version 2.3.2 adds named, resizable authoring panels, explicit Group/Sequence child controls and subtree moves, and fixes preview readiness at fractional display scales.
 
+##  Sample without a clock
+
+Version 2.4.0 adds two pure Domain calculations. Call them with
+the same time to reproduce a pose when scrubbing in either direction.
+
+```csharp
+using SWeetJelly.Tween.Domain;
+
+float value = TweenTiming.Sample(seconds, 2f, 4f, 10f, 30f, EasingFunctions.QuadIn);
+float offset = 3f * TweenSignal.Sine(seconds, period: 4f, phase: .25f);
+```
+
+Sample returns the starting value before the interval and the end value
+at or after its endpoint. Zero duration cuts immediately. Easing may
+overshoot inside the interval. Sine accepts seconds, a positive period
+and a phase in cycles. Both reject nonfinite inputs. The UITK Editor can
+copy any preset into a custom curve. See [editing](Documentation~/uitk-authoring.md).
+
 ##  Installation
 
-After publishing the version tag, add the custom Git dependencies to the consuming project's Packages/manifest.json:
+After the `v2.4.0` tag is published, add both Git dependencies to the consuming project's `Packages/manifest.json`. Existing 2.3.x assets and player code require no migration.
 
 ```json
 {
   "dependencies": {
-    "com.sweetjelly.tween": "https://github.com/sweetjellystudio/sweetjelly-tween.git#v2.3.2",
+    "com.sweetjelly.tween": "https://github.com/sweetjellystudio/sweetjelly-tween.git#v2.4.0",
     "com.sweetjelly.bootstrapper": "https://github.com/sweetjellystudio/sweetjelly-bootstrapper.git#v2.0.0"
   }
 }

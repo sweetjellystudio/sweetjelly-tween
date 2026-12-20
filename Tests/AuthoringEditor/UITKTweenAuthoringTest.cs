@@ -141,6 +141,37 @@ namespace SWeetJelly.Tween.Tests.Authoring
             Assert.That(asset.Root.Children[0].Duration, Is.EqualTo(.7f).Within(.00001));
         }
 
+        [UnityTest] public IEnumerator CopyPresetKeepsOvershootAndCanBeUndone()
+        {
+            SelectTitle();
+            yield return null;
+            var root = window.rootVisualElement;
+            var easing = root.Q<EnumField>("easing");
+            easing.value = EaseType.BackOut;
+            yield return null;
+            Assert.That(root.Q<CurveField>("preset-graph").value.Evaluate(.5f), Is.GreaterThan(1));
+            Assert.That(asset.Root.Children[0].UseCurve, Is.False);
+            var copy = root.Q<Button>("copy-preset");
+            copy.GetFirstAncestorOfType<ScrollView>().ScrollTo(copy);
+            yield return null;
+            Click(copy);
+            yield return null;
+            var node = asset.Root.Children[0];
+            Assert.That(node.UseCurve, Is.True);
+            Assert.That(node.Curve.Evaluate(.5f), Is.GreaterThan(1));
+            Assert.That(node.Curve.Evaluate(0), Is.EqualTo(0).Within(.00001));
+            Assert.That(node.Curve.Evaluate(1), Is.EqualTo(1).Within(.00001));
+            root.Q<EnumField>("easing").value = EaseType.Linear;
+            yield return null;
+            Assert.That(node.Curve.Evaluate(.5f), Is.GreaterThan(1));
+            Undo.PerformUndo();
+            yield return null;
+            Undo.PerformUndo();
+            yield return null;
+            Assert.That(asset.Root.Children[0].UseCurve, Is.False);
+            Assert.That(asset.Root.Children[0].Curve.Evaluate(.5f), Is.EqualTo(.5f).Within(.001));
+        }
+
         [UnityTest] public IEnumerator ActualElementSelectionReorderAndCurveEditRoundTrip()
         {
             SelectTitle(); yield return null;
